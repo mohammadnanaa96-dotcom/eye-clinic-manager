@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye Clinic Manager</title>
+<style>
+body{font-family:Arial;background:#eef3f8;margin:0;color:#17324d}
+header{background:#087e8b;color:white;padding:25px;text-align:center}
+.container{padding:18px}
+.card{background:white;padding:18px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #ccc}
+input,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border-radius:8px;border:1px solid #ccc;font-size:16px}
+button{background:#087e8b;color:white;border:0;font-weight:bold}
+.patient{border-bottom:1px solid #ddd;padding:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>👁 Eye Clinic Manager</h2>
+<p>نظام إدارة عيادة العيون</p>
+</header>
+<div class="container">
+<div class="card">
+<h3>إضافة مريض جديد</h3>
+<input id="name" placeholder="اسم المريض">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="age" type="number" placeholder="العمر">
+<input id="diagnosis" placeholder="التشخيص">
+<button onclick="addPatient()">حفظ المريض</button>
+</div>
+<div class="card">
+<h3>سجل المرضى</h3>
+<input id="search" placeholder="بحث عن مريض" oninput="showPatients()">
+<div id="patients"></div>
+</div>
+</div>
+<script>
+let patients=JSON.parse(localStorage.getItem('patients')||'[]');
+
+function addPatient(){
+let name=document.getElementById('name').value.trim();
+if(!name){alert('يرجى إدخال اسم المريض');return;}
+patients.push({
+name,
+phone:document.getElementById('phone').value,
+age:document.getElementById('age').value,
+diagnosis:document.getElementById('diagnosis').value
+});
+localStorage.setItem('patients',JSON.stringify(patients));
+['name','phone','age','diagnosis'].forEach(id=>document.getElementById(id).value='');
+showPatients();
+alert('تم حفظ المريض');
+}
+
+function showPatients(){
+let q=document.getElementById('search').value.toLowerCase();
+document.getElementById('patients').innerHTML=patients
+.filter(p=>p.name.toLowerCase().includes(q))
+.map(p=>`<div class="patient"><b>${escapeHTML(p.name)}</b><br>العمر: ${escapeHTML(p.age||'-')}<br>الهاتف: ${escapeHTML(p.phone||'-')}<br>التشخيص: ${escapeHTML(p.diagnosis||'-')}</div>`)
+.join('');
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+showPatients();
+</script>
+</body>
+</html>
